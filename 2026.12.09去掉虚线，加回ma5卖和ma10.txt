@@ -1,0 +1,173 @@
+autherjoymin  v6.3 build20260826 
+
+均线显示
+MA5MA(C,5);
+MA5MA5,NODRAW;
+PARTLINE(MA5, C=MA5, RGB(255,0,0), CMA5, colorgreen);RGB(0,155,253)
+DRAWTEXT(CROSS(MA5,C),H1.009,'卖'),COLOR04DCD9;   紫色买入DRAWTEXT(CROSS(C,MA5) and dif0,H1.009,'买'),COLORCC00FF;   紫色买入
+PARTLINE(C=MA5, MA5, COLORFF0000);
+PARTLINE(CMA5, MA5, COLOR00C8C8);
+MA10MA(C,10);
+MA10MA10,NODRAW;
+PARTLINE(MA10, C=MA10, COLOR0064C8, CMA10, RGB(0,155,100));RGB(0,155,253)
+PARTLINE(C=MA10, MA10, COLOR9B0000);
+PARTLINE(CMA10, MA10, COLOR0064C8);
+MA35=MA(C,35);
+MA买卖MA35,NODRAW;
+PARTLINE(MA35, C=MA35, colorcyan, CMA35, colorcyan);RGB(0,155,253)
+MA60=MA(C,60),NODRAW;
+MA120=MA(C,120),NODRAW;
+EMA5=EMA(C,5),NODRAW;
+EMA10=EMA(C,10),NODRAW;
+
+超级平台
+j_leftbars = 30;
+j_rightbars = 1;
+获取最近一个峰值价格
+j_pivotHigh=REF(HHV(H,j_leftbars),j_rightbars);
+j_pivotLow=REF(LLV(L,j_leftbars),j_rightbars);
+核心：去掉大于和小于的，只要横线
+j_pivot_UP=IF(REF(j_pivotHigh,1)  j_pivotHigh OR REF(j_pivotHigh,1)  j_pivotHigh,DRAWNULL, j_pivotHigh);
+j_pivot_DN=IF(REF(j_pivotLow,1)  j_pivotLow OR REF(j_pivotLow,1)  j_pivotLow,DRAWNULL, j_pivotLow);
+判断是J_pivot_UP还是J_pivot_DN的实心线的显示。
+j_pivot_K1=IF(CLOSEj_pivotHigh,-3,IF(CLOSEj_pivotLow,1,0));
+j_pivot_K2=VALUEWHEN(J_pivot_K10,J_pivot_K1);
+j_pivot_GG=IF(J_pivot_K2=1,REF(J_pivot_DN,0),J_pivot_UP);
+压力线（K20 时为多头）用绿色
+超级压力线IF(J_pivot_K20,REF(J_pivot_GG,0),DRAWNULL),LINETHICK3,colorgreen;
+支撑线（K20 时为空头）用蓝色
+超级支撑线IF(J_pivot_K20,J_pivot_GG,DRAWNULL),LINETHICK3,COLORFFA500;
+
+多空线指标 (DKX)
+依据：MID=(3CLOSE+LOW+OPEN+HIGH)6
+周期为20，权重线性递减
+j_MID=(3CLOSE+LOW+OPEN+HIGH)6;
+j_DKX=(20j_MID+19REF(j_MID,1)+18REF(j_MID,2)+17REF(j_MID,3)+16REF(j_MID,4)+15REF(j_MID,5)+14REF(j_MID,6)+13REF(j_MID,7)+12REF(j_MID,8)+11REF(j_MID,9)+10REF(j_MID,10)+9REF(j_MID,11)+8REF(j_MID,12)+7REF(j_MID,13)+6REF(j_MID,14)+5REF(j_MID,15)+4REF(j_MID,16)+3REF(j_MID,17)+2REF(j_MID,18)+REF(j_MID,20))210;
+j_dkx10=MA(j_DKX,10);
+j_DKXIF((CLOSEj_DKX), j_DKX, j_DKX),RGB(255,0,0),DOTLINE;
+多空线支撑IF(C=j_DKX ,j_DKX, DRAWNULL), COLORred,DOTLINE;
+多空线压力IF(Cj_DKX ,j_DKX, DRAWNULL), colorgreen,DOTLINE;
+多空10线支撑IF(C=j_dkx10 ,j_dkx10, DRAWNULL), colorbrown,DOTLINE;
+多空10线压力IF(Cj_dkx10 ,j_dkx10, DRAWNULL), colorFFA500, DOTLINE;
+判断多空线转换时不显示虚线，进行补足。
+j_dkx_K1=IF(CLOSEj_DKX,-3,IF(CLOSEj_dkx10,1,0));
+j_dkx_K2=VALUEWHEN(j_dkx_K10,j_dkx_K1);
+j_dkx_GG=IF(j_dkx_K2=1,j_DKX,j_DKX);
+
+判断条件
+j_dkx_UP=CLOSEj_DKX AND REF(CLOSE,1)=REF(j_DKX,1);
+j_dkx_DN=CLOSEj_DKX AND REF(CLOSE,1)=REF(j_DKX,1);
+j_dkx10_UP=CLOSEj_dkx10 AND REF(CLOSE,1)=REF(j_dkx10,1);
+j_dkx10_DN=CLOSEj_dkx10 AND REF(CLOSE,1)=REF(j_dkx10,1);
+DRAWICON(j_dkx_UP, OPEN0.985,1);站上多空线时标图标1
+给多空线补足不显示的虚线。
+POLYLINE(j_dkx_GG, j_DKX, j_dkx_up, j_DKX), colorred;
+POLYLINE(j_dkx_GG, j_DKX, j_dkx_DN, j_DKX), colorred;
+DRAWICON(j_dkx_DN, open1.007, 2);跌破多空线时标图标1
+给多空10线补足不显示的虚线。
+DRAWLINE(j_dkx_GG, j_DKX10, j_dkx10_UP, j_DKX10, 0),  COLORred;
+DRAWLINE(j_dkx_GG, j_DKX10, j_dkx10_DN, j_DKX10, 0), colorgreen;
+j_dkx_longprofit=(C - j_dkx);
+j_dkx_shortprofit=(j_dkx - C);
+j_dkx_longpercent=j_dkx_longprofit  C;
+j_dkx_shortpercent=j_dkx_shortprofit  C;
+DRAWTEXT(j_dkx_longpercent0.240,H1.082,'针尖'),COLORCC00FF;
+DRAWTEXT(j_dkx_shortpercent0.225,H0.902,'针尖'),COLORCC00FF;
+DRAWTEXT(CROSS(j_DKX,j_dkx10),j_dkx1.010,'√'),COLORRED;
+DRAWTEXT(CROSS(j_dkx10,j_DKX),J_dkx1.010,'X'),colorgreen;
+
+超级趋势
+白实线：连续三天最高价在下降，取前天最高值
+j_HH11=IF(HREF(H,1) AND REF(H,1)REF(H,2),REF(H,2),0);
+白虚线，连续三天有高点，取最高价
+j_HH22=IF(HREF(H,1) AND REF(H,1)REF(H,2),H,0);
+白黄线，连续三天低点在走高，取最低日的低点
+j_LL11=IF(LREF(L,1) AND REF(L,1)REF(L,2),REF(L,2),0);
+黄虚线，连续三天有低点，取今天的低点
+j_LL22=IF(LREF(L,1) AND REF(L,1)REF(L,2),REF(L,0),0);
+获取tr的波动值
+j_Periods=1;
+j_Multiplier= 1.0;
+j_src = (HIGH + LOW)  2;
+j_TR=MAX(MAX((HIGH-LOW),ABS(REF(CLOSE,1)-HIGH)),ABS(REF(CLOSE,1)-LOW));
+j_atr= MA(J_TR, j_Periods);
+j_up= j_src - (j_Multiplier   j_atr);
+j_up1 = IF(BARPOS = 1, j_up, REF(j_up, 1));
+j_up = IF(REF(CLOSE,1)  j_up1, MAX(j_up, j_up1), j_up);
+j_dn= j_src + (j_Multiplier   j_atr);
+j_dn1 = IF(BARPOS = 1, j_dn, REF(j_dn, 1));
+j_dn = IF(REF(CLOSE,1)  j_dn1, MAX(j_dn, j_dn1), j_dn);
+当j_HH11不满足低于前2天时，用以前的数值。
+j_HH2=VALUEWHEN(j_HH110.1,j_HH11);
+j_HH22=VALUEWHEN(j_HH220.1,j_HH22);
+j_LL2=VALUEWHEN(j_LL110.1,j_LL11);
+j_LL22=VALUEWHEN(j_LL220.1,j_LL22);
+核心：如果前1天收盘大于j_HH2,取最大值，这里J_UP高度就是向上的乘数。
+j_UP=IF(REF(CLOSE,1)  j_HH2, MAX(j_HH22,j_HH2), j_HH2);
+j_DN=IF(REF(CLOSE,1)  j_LL2, MIN(j_LL22,j_LL2), j_LL2);
+超级趋势上 j_UP, colorwhite, DOTLINE;
+超级趋势下 j_DN, coloryellow, DOTLINE;
+判断是j_UP还是j_DN的实心线的显示。
+j_K1=IF(CLOSEj_HH2,-3,IF(CLOSEj_LL2,1,0));
+j_K2=VALUEWHEN(j_K10,j_K1);
+j_GG=IF(j_K2=1,j_UP,j_DN);
+判断首次向上下突破
+j_supt_up_con=CLOSEj_HH2 AND REF(CLOSE,1)=REF(j_HH2,1) AND REF(CLOSE,1)=REF(j_GG,1);
+j_supt_dn_con=CLOSEj_LL2 AND REF(CLOSE,1)REF(j_LL2,1) AND REF(CLOSE,1)REF(j_GG,1);
+DRAWICON(j_supt_up_con, OPEN1.01, 5);
+DRAWICON(j_supt_dn_con, OPEN1.01, 6);
+MA买卖变色输出显示
+PARTLINE(MA35, j_K20, RGB(0,155,253), j_K20, RGB(0,155,253));
+多头趋势线（K20 时为多头）用黄色
+SUPT_UPIF(j_K20,j_GG,DRAWNULL),LINETHICK1,coloryellow;
+空头趋势线（K20 时为空头）用白色
+SUPT_DNIF(j_K20,j_GG,DRAWNULL),LINETHICK1,colorwhite;
+
+KDJ核心计算
+J_JN=9; J_JM1=3; J_JM2=3;
+J_RSV=(CLOSE-LLV(LOW,J_JN))(HHV(HIGH,J_JN)-LLV(LOW,J_JN))100;
+J_K=SMA(J_RSV,J_JM1,1),NODRAW;
+J_D=SMA(J_K,J_JM2,1),NODRAW;
+J_J=3J_K-2J_D,NODRAW;
+ 超买提示（顶部）
+J_OVER1=J_J82 AND J_J=95;     初级超买
+J_OVER2=J_J95 AND J_J=105;    强化超买
+J_OVER3=J_J105;              极端超买
+ 超卖提示（底部）
+J_UNDER1=J_J3 AND J_J10;      初级超卖
+J_UNDER2=J_J-5 AND J_J=3;     强化超卖
+J_UNDER3=J_J=-5;             极端超卖
+ KDJ交叉信号
+J_VOL_OK=VOLMA(VOL,5);   量能过滤
+DRAWTEXT(CROSS(K,D) AND VOL_OK,L0.98,'真金叉'),COLORCC00FF;
+DRAWTEXT(CROSS(K,D),L1,'KD金叉'),COLORCC00FF;     底部红色文字
+DRAWTEXT(CROSS(D,K),L1,'KD死叉'),COLOR04DCD9;   顶部绿色文字
+ 超买提示（右侧显示）
+DRAWTEXT(J_OVER3,H1.012,'强'),COLORCC00FF;
+ 超卖提示（右侧显示）
+DRAWTEXT(J_UNDER3,LOW,'低'),COLORFFA500;
+
+神奇九转
+j_TA1=CREF(C,4);
+j_TN1=BARSLASTCOUNT(j_TA1);
+j_TN1=IF(j_TN10,IF(FRACPART(j_TN19)0,ROUND(FRACPART(j_TN19)9),9),0);
+j_TJ11=j_TN1=9;
+j_TJ13=ISLASTBAR AND BETWEEN(j_TN1,5,9);
+j_TY1=(BACKSET(j_TJ110,9) OR BACKSET(j_TJ130,j_TN1))j_TN1;
+DRAWTEXT(TY10,L0.99,VAR2STR(TY1,0)),COLORFFA800;
+DRAWTEXT(j_TN1=7,L0.95,'七转'),colorgreen;
+DRAWTEXT(j_TN1=9,L0.95,'九转'),COLORRED;
+j_TA2=CREF(C,4);
+j_TN2=BARSLASTCOUNT(j_TA2);
+j_TN2=IF(j_TN20,IF(FRACPART(j_TN29)0,ROUND(FRACPART(j_TN29)9),9),0);
+j_TJ21=j_TN2=9;
+j_TJ23=ISLASTBAR AND BETWEEN(j_TN2,5,9);
+j_TY2=(BACKSET(j_TJ210,9) OR BACKSET(j_TJ230,j_TN2))j_TN2;
+DRAWTEXT(TY20,H1.01,VAR2STR(TY2,0)),COLORFFA800;
+DRAWTEXT(j_TN2=7,H1.03,'七转'),COLORRED;
+DRAWTEXT(j_TN2=9,H1.03,'九转'),colorgreen;
+
+MACD趋势判断
+DIF=EMA(CLOSE,12)-EMA(CLOSE,26);
+DRAWTEXT(CROSS(DIF,0),H0.950,'DIF转强'),COLORRED;    
+DRAWTEXT(CROSS(0,DIF),H0.950,'DIF转弱'),colorgreen;
